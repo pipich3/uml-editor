@@ -1,0 +1,43 @@
+uml-platform-prototype/
+├── docker-compose.yaml
+├── package.json                     # Root npm workspaces
+├── tsconfig.base.json               # Спільні налаштування TS
+├── .env.example                     # Опціонально: LLM_API_KEY
+│
+├── packages/
+│   └── shared/                      # Спільні типи графа, DSL та назви подій Redis
+│       ├── package.json
+│       └── src/
+│           └── index.ts
+│
+├── services/
+│   ├── workspace-service/           # BFF + REST + WebSocket + Postgres + Embed
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── src/
+│   │       └── index.ts
+│   │
+│   ├── modeling-engine-service/     # Stateless: DSL <-> Graph + Auto-Layout
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── src/
+│   │       ├── index.ts
+│   │       └── parser.ts            # ~40 рядків: парсер + генератор міні-DSL
+│   │
+│   ├── ai-agent-service/            # HTTP /lint + Redis consumer (vcs.pr.opened)
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── src/
+│   │       └── index.ts
+│   │
+│   └── vcs-mock-service/            # Mock Git: запис у volume + POST /simulate-pr
+│       ├── Dockerfile
+│       ├── package.json
+│       └── src/
+│           └── index.ts
+│
+└── frontend/                        # React + Vite + React Flow (Code + Canvas)
+    ├── Dockerfile
+    ├── package.json
+    └── src/
+        └── App.tsx

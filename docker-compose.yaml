@@ -1,0 +1,129 @@
+x-node-healthcheck: &node-healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 10
+  start_period: 10s
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_USER: uml
+      POSTGRES_PASSWORD: uml
+      POSTGRES_DB: uml_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uml -d uml_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  modeling-engine:
+    build:
+      context: .
+      dockerfile: services/modeling-engine-service/Dockerfile
+    environment:
+      PORT: 3002
+    ports:
+      - "3002:3002"
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3002/health || exit 1"]
+
+  workspace:
+    build:
+      context: .
+      dockerfile: services/workspace-service/Dockerfile
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://uml:uml@postgres:5432/uml_db
+      REDIS_URL: redis://redis:6379
+      MODELING_ENGINE_URL: http://modeling-engine:3002
+      AI_AGENT_URL: http://ai-agent:3003
+      VCS_MOCK_URL: http://vcs-mock:3004
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3001:3001"
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      modeling-engine:
+        condition: service_healthy
+
+  ai-agent:
+    build:
+      context: .
+      dockerfile: services/ai-agent-service/Dockerfile
+    environment:
+      PORT: 3003
+      REDIS_URL: redis://redis:6379
+      MODELING_ENGINE_URL: http://modeling-engine:3002
+      WORKSPACE_URL: http://workspace:3001
+      LLM_API_KEY: ${LLM_API_KEY:-}   # Порожньо = працює локальний мок-лінтер
+    ports:
+      - "3003:3003"
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3003/health || exit 1"]
+    depends_on:
+      redis:
+        condition: service_healthy
+      modeling-engine:
+        condition: service_healthy
+
+  vcs-mock:
+    build:
+      context: .
+      dockerfile: services/vcs-mock-service/Dockerfile
+    environment:
+      PORT: 3004
+      REDIS_URL: redis://redis:6379
+      MOCK_REPO_DIR: /mock-git-repo
+    ports:
+      - "3004:3004"
+    volumes:
+      - mock_git_repo:/mock-git-repo
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3004/health || exit 1"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_URL: http://localhost:3001
+      VITE_WS_URL: ws://localhost:3001
+    ports:
+      - "5173:5173"
+    healthcheck:
+      <<: *node-healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ || exit 1"]
+    depends_on:
+      workspace:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  mock_git_repo:

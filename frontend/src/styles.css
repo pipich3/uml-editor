@@ -1,0 +1,264 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #6e7781;
+  --border: #d0d7de;
+  --panel: #f6f8fa;
+  --error: #cf222e;
+  --error-bg: #ffebe9;
+  --ok: #1a7f37;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.status-open {
+  color: var(--ok);
+}
+
+.status-closed {
+  color: var(--error);
+}
+
+.role {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) 3fr;
+  min-height: 0;
+}
+
+.pane {
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.editor-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.gutter {
+  overflow: hidden;
+  padding: 12px 0;
+  min-width: 44px;
+  text-align: right;
+  color: var(--muted);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  user-select: none;
+}
+
+.gutter-line {
+  height: 20px;
+  padding-right: 8px;
+}
+
+.gutter-line.error {
+  color: #fff;
+  background: var(--error);
+}
+
+.editor textarea {
+  flex: 1;
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 12px;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre;
+  overflow: auto;
+}
+
+.editor textarea[readonly] {
+  background: var(--panel);
+}
+
+.errors {
+  margin: 0;
+  padding: 8px 12px 8px 28px;
+  color: var(--error);
+  background: var(--error-bg);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.canvas {
+  position: relative;
+  height: 100%;
+}
+
+.canvas-toolbar {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.log {
+  max-height: 110px;
+  overflow: auto;
+  padding: 6px 16px;
+  border-top: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.log-error {
+  color: var(--error);
+}
+
+.pane {
+  position: relative;
+}
+
+.react-flow__node.node-flagged {
+  border-color: var(--error);
+  box-shadow: 0 0 0 2px var(--error-bg);
+}
+
+.lint-panel {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  bottom: 8px;
+  width: min(420px, calc(100% - 16px));
+  max-height: 45%;
+  overflow: auto;
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+.lint-panel header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.lint-panel ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.lint-ok {
+  color: var(--ok);
+}
+
+.lint-bad,
+.sev-error {
+  color: var(--error);
+}
+
+.sev-warning {
+  color: #9a6700;
+}
+
+.suggestion {
+  margin: 8px 0 0;
+  white-space: pre-line;
+}
+
+button.link {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.drift-alert {
+  position: absolute;
+  z-index: 6;
+  top: 48px;
+  right: 8px;
+  width: min(380px, calc(100% - 16px));
+  padding: 10px 12px;
+  font-size: 13px;
+  background: #fff8c5;
+  border: 1px solid #d4a72c;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+.drift-alert header {
+  display: flex;
+  align-items: center;
+}
+
+.drift-alert p {
+  margin: 6px 0;
+}
+
+.drift-alert ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
